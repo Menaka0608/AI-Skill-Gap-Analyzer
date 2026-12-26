@@ -1,0 +1,41 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Skill Analysis Results</title>
+</head>
+<body>
+
+    <h1>Skill Gap Analysis Results</h1>
+
+    <h2>Welcome, {{ student_name }}!</h2>
+
+    <h3>Target Career: {{ result["Career"] }}</h3>
+
+    <h3>Matched Skills</h3>
+    <ul>
+        {% for skill in result["Matched Skills"] %}
+        <li>{{ skill }}</li>
+        {% endfor %}
+    </ul>
+
+    <h3>Missing Skills</h3>
+    <ul>
+        {% for skill in result["Missing Skills"] %}
+        <li>{{ skill }}</li>
+        {% endfor %}
+    </ul>
+
+    <h2>Skill Match: {{ result["Match Percentage"] }}%</h2>
+
+    <h3>Personalized Learning Roadmap</h3>
+    <ul>
+        {% for skill, recommendation in result["Learning Roadmap"].items() %}
+        <li><b>{{ skill }}:</b> {{ recommendation }}</li>
+        {% endfor %}
+    </ul>
+
+    <a href="/">Analyze Another Career</a>
+
+</body>
+</html>
