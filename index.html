@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Skill Gap Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>AI-Powered Skill Gap Analyzer</h1>
+
+        <p class="subtitle">
+            Discover your career skill gaps and get a personalized learning roadmap.
+        </p>
+
+        <h2>Student Details</h2>
+
+        <form action="/analyze" method="POST">
+
+            <label>Student Name:</label>
+            <input type="text" name="student_name"
+                   placeholder="Enter your name" required>
+
+            <label>Select Target Career:</label>
+
+            <select name="career" required>
+                <option value="">Choose Career</option>
+                <option value="Data Analyst">Data Analyst</option>
+                <option value="Python Developer">Python Developer</option>
+                <option value="AI Engineer">AI Engineer</option>
+                <option value="Web Developer">Web Developer</option>
+                <option value="Java Developer">Java Developer</option>
+            </select>
+
+            <label>Enter Your Skills:</label>
+
+            <input type="text" name="skills"
+                   placeholder="Python, SQL, Excel" required>
+
+            <button type="submit">Analyze My Skills</button>
+
+        </form>
+
+        <a href="/history">View Analysis History</a>
+
+    </div>
+
+</body>
+</html>
