@@ -1,0 +1,258 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Skill Analysis Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .result-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .score-card {
+            background: linear-gradient(135deg, #4f46e5, #9333ea);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 25px 0;
+        }
+
+        .score {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .progress-container {
+            background: rgba(255,255,255,0.3);
+            height: 14px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0;
+            background: white;
+            border-radius: 20px;
+            animation: fillProgress 1.5s ease forwards;
+        }
+
+        .skill-section {
+            margin: 30px 0;
+        }
+
+        .skill-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .skill-item {
+            padding: 14px;
+            border-radius: 10px;
+            background: #eef2ff;
+            color: #3730a3;
+        }
+
+        .matched {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .missing {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .roadmap-card {
+            background: #f5f3ff;
+            border-left: 5px solid #7c3aed;
+            padding: 16px;
+            border-radius: 9px;
+            margin: 12px 0;
+        }
+
+        .roadmap-card h4 {
+            color: #4f46e5;
+            margin-bottom: 8px;
+        }
+
+        .chart-card {
+            background: #fff;
+            padding: 22px;
+            border-radius: 14px;
+            margin: 30px 0;
+            box-shadow: 0 5px 20px rgba(0,0,0,.08);
+        }
+
+        .chart-card h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            height: 300px;
+            margin: auto;
+        }
+
+        .back-button {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        @keyframes fillProgress {
+            from { width: 0; }
+            to { width: var(--score); }
+        }
+
+        @media(max-width:600px) {
+            .score {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="result-header">
+        <h1>Skill Gap Analysis Dashboard</h1>
+
+        <p class="subtitle">
+            Welcome, {{ student_name }}!
+        </p>
+
+        <h2>Target Career: {{ result["Career"] }}</h2>
+    </div>
+
+    <div class="score-card">
+        <h2 style="color:white;">Your Skill Match</h2>
+
+        <div class="score">
+            {{ result["Match Percentage"] }}%
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar"
+                 style="--score: {{ result['Match Percentage'] }}%;">
+            </div>
+        </div>
+
+        <p style="margin-top:15px;">
+            Your current career skill matching score
+        </p>
+    </div>
+
+    <div class="skill-section">
+        <h2>Matched Skills</h2>
+
+        <ul class="skill-list">
+            {% for skill in result["Matched Skills"] %}
+            <li class="skill-item matched">✓ {{ skill }}</li>
+            {% else %}
+            <li class="skill-item">No matched skills yet.</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="skill-section">
+        <h2>Missing Skills</h2>
+
+        <ul class="skill-list">
+            {% for skill in result["Missing Skills"] %}
+            <li class="skill-item missing">+ {{ skill }}</li>
+            {% else %}
+            <li class="skill-item">No missing skills!</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="chart-card">
+        <h2>Skills Comparison Chart</h2>
+
+        <div class="chart-container">
+            <canvas id="skillsChart"></canvas>
+        </div>
+    </div>
+
+    <div class="skill-section">
+        <h2>Personalized Learning Roadmap</h2>
+
+        {% for skill, recommendation in result["Learning Roadmap"].items() %}
+        <div class="roadmap-card">
+            <h4>{{ skill }}</h4>
+            <p>{{ recommendation }}</p>
+        </div>
+        {% else %}
+        <p>You have all the required skills for this career!</p>
+        {% endfor %}
+    </div>
+
+    <a href="/" class="back-button">
+        Analyze Another Career
+    </a>
+
+    <a href="/history" class="back-button">
+        View Analysis History
+    </a>
+
+</div>
+
+<script>
+    const matchedCount = {{ result["Matched Skills"] | length }};
+    const missingCount = {{ result["Missing Skills"] | length }};
+
+    const ctx = document.getElementById("skillsChart");
+
+    new Chart(ctx, {
+        type: "doughnut",
+
+        data: {
+            labels: ["Matched Skills", "Missing Skills"],
+
+            datasets: [{
+                data: [matchedCount, missingCount],
+
+                backgroundColor: ["#22c55e", "#ef4444"],
+
+                borderWidth: 2,
+                hoverOffset: 12
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            animation: {
+                animateScale: true,
+                animateRotate: true,
+                duration: 1500
+            },
+
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
