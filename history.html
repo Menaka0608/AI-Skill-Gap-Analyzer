@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Analysis History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 14px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .history-table th {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .history-table tr:nth-child(even) {
+            background: #f1f5f9;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <h1>Student Analysis History</h1>
+
+        <p class="subtitle">
+            View all previously saved skill analysis records.
+        </p>
+
+        {% if records %}
+        <div class="table-wrapper">
+            <table class="history-table">
+                <tr>
+                    <th>Name</th>
+                    <th>Career</th>
+                    <th>Match Percentage</th>
+                    <th>Date</th>
+                </tr>
+
+                {% for record in records %}
+                <tr>
+                    <td>{{ record["student_name"] }}</td>
+                    <td>{{ record["career"] }}</td>
+                    <td>{{ record["match_percentage"] }}%</td>
+                    <td>{{ record["analysis_date"] }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        {% else %}
+        <p>No analysis records found.</p>
+        {% endif %}
+
+        <a href="/">Back to Home</a>
+
+    </div>
+</body>
+</html>
